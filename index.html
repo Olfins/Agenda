@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rétro-planning · Session II — Août 2026</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F4EFE3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Session II">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4EFE3;      /* ivoire */
+  --card:#FDFBF4;       /* vélin */
+  --line:#E1D7C1;       /* filet discret */
+  --ink:#26303C;        /* encre bleu-nuit */
+  --dim:#847964;        /* sépia atténué */
+  --gold:#9C7C3C;       /* laiton */
+  --goldSoft:#CBB47F;
+  --bordeaux:#71212E;   /* reliure de code civil */
+  --bordeauxBg:#F6E9E7;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'Libre Franklin',-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{overscroll-behavior-y:contain;}
+body{margin:0; font-family:var(--sans); background:var(--paper); color:var(--ink); font-size:14px;
+  background-image:radial-gradient(circle at 50% -20%, #FBF7EC 0%, var(--paper) 60%);}
+button{font-family:var(--sans);}
+
+/* ---------- entête ---------- */
+header{position:sticky; top:0; z-index:30; background:var(--paper); padding:12px 14px 8px;
+  border-bottom:1px solid var(--goldSoft);
+  box-shadow:0 1px 0 var(--paper), 0 2px 0 rgba(156,124,60,.35), 0 8px 18px -14px rgba(38,48,60,.35);}
+.crest{display:flex; align-items:baseline; gap:8px;}
+h1{font-family:var(--serif); font-weight:600; font-size:21px; margin:0; letter-spacing:.02em; color:var(--ink);}
+h1 .rn{color:var(--bordeaux); font-style:italic;}
+.sub{font-size:10.5px; color:var(--dim); margin:2px 0 8px; letter-spacing:.14em; text-transform:uppercase;}
+.sub b{color:var(--gold); font-weight:600;}
+.exams{display:flex; gap:7px; overflow-x:auto; padding-bottom:7px; scrollbar-width:none;}
+.exams::-webkit-scrollbar{display:none;}
+.exbadge{flex:0 0 auto; background:var(--card); border:1px solid var(--goldSoft); border-left:3px solid var(--bordeaux);
+  color:var(--ink); border-radius:3px; padding:4px 9px 5px; font-size:10.5px; line-height:1.3; cursor:pointer;}
+.exbadge b{color:var(--bordeaux); display:block; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:700;}
+.toolbar{display:flex; gap:7px; margin-top:7px; flex-wrap:wrap;}
+.btn{background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:3px;
+  padding:7px 11px; font-size:11px; cursor:pointer; letter-spacing:.06em; font-weight:500;}
+.btn.on{background:var(--ink); border-color:var(--ink); color:#F6F1E4;}
+.btn.gold{border-color:var(--gold); color:var(--gold); font-weight:600;}
+.btn.danger{border-color:#D6B9B4; color:var(--bordeaux);}
+
+/* ---------- note ---------- */
+.note{padding:8px 14px; font-size:11px; color:var(--dim); background:#F9F3E4; border-bottom:1px solid var(--line); font-style:italic; font-family:var(--serif); font-size:13px;}
+.note b{color:var(--bordeaux); font-style:normal;}
+
+/* ---------- palette ---------- */
+.palette{display:flex; gap:7px; overflow-x:auto; padding:9px 14px; background:var(--card);
+  border-bottom:1px solid var(--line); position:sticky; top:var(--hh,118px); z-index:25;
+  scrollbar-width:none; touch-action:pan-x;}
+.palette::-webkit-scrollbar{display:none;}
+.pal{flex:0 0 auto; border-radius:3px; padding:6px 11px; font-size:11px; font-weight:600; color:#FBF8F0;
+  border:1px solid rgba(38,48,60,.2); letter-spacing:.02em; cursor:grab;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+.pal.sel{outline:2px solid var(--gold); outline-offset:1px;}
+.pal.new{background:var(--card); color:var(--gold); border:1px dashed var(--gold); font-weight:600;}
+.palhint{font-size:10.5px; color:var(--dim); padding:5px 14px 7px; background:var(--card);
+  border-bottom:1px solid var(--line); position:sticky; top:calc(var(--hh,118px) + 45px); z-index:25;}
+
+/* ---------- grille ---------- */
+.grid{padding:6px 10px 130px;}
+.weekhdr{margin:20px 2px 2px; text-align:center; font-family:var(--serif); color:var(--ink);}
+.weekhdr .rn{display:block; font-size:11px; letter-spacing:.35em; color:var(--gold); text-transform:uppercase; font-weight:600;}
+.weekhdr .wt{font-size:17px; font-weight:600; font-style:italic;}
+.weekhdr::after{content:''; display:block; width:120px; margin:5px auto 8px;
+  border-top:1px solid var(--gold); border-bottom:1px solid var(--goldSoft); height:2px;}
+.colhdr{display:grid; grid-template-columns:52px repeat(var(--cols,3),1fr); gap:5px; padding:0 0 5px;
+  font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); text-align:center;
+  position:sticky; top:calc(var(--hh,118px) + 72px); background:var(--paper); z-index:20;}
+.day{display:grid; grid-template-columns:52px repeat(var(--cols,3),1fr); gap:5px; margin-bottom:5px;}
+.dlabel{background:var(--card); border:1px solid var(--line); border-radius:3px; padding:5px 3px;
+  text-align:center; font-size:9.5px; color:var(--dim); display:flex; flex-direction:column;
+  justify-content:center; min-height:48px; letter-spacing:.05em;}
+.dlabel b{color:var(--ink); font-family:var(--serif); font-size:16px; font-weight:600; line-height:1.1;}
+.day.today .dlabel{border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); background:#FBF5E3;}
+.day.examday .dlabel{border-color:var(--bordeaux); background:var(--bordeauxBg);}
+.day.examday .dlabel b{color:var(--bordeaux);}
+.cell{background:rgba(253,251,244,.7); border:1px dashed #D9CEB5; border-radius:3px; min-height:48px;
+  padding:4px; display:flex; flex-direction:column; gap:4px;}
+.cell.target{border:1.5px dashed var(--gold); background:#FAF3DF;}
+.cell.over{border:2px solid var(--gold); background:#F6ECD0; box-shadow:0 0 0 3px rgba(156,124,60,.18);}
+.cell:empty::after{content:'·'; color:#C9BDA2; text-align:center; font-size:16px; margin:auto;}
+
+/* ---------- blocs ---------- */
+.chip{border-radius:3px; padding:5px 7px; font-size:10.5px; font-weight:600; color:#FBF8F0; line-height:1.3;
+  position:relative; border:1px solid rgba(38,48,60,.18); word-break:break-word;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; cursor:grab; touch-action:pan-y;
+  box-shadow:0 1px 2px rgba(38,48,60,.12);}
+.chip.exam{background:var(--bordeaux)!important; border:1px solid var(--gold);
+  box-shadow:inset 0 0 0 1px rgba(203,180,127,.5), 0 1px 3px rgba(113,33,46,.35);
+  font-family:var(--serif); font-size:12px; font-weight:700; letter-spacing:.03em; cursor:default;}
+.chip.sel{outline:2px solid var(--gold); outline-offset:1px;}
+.chip.lifting{opacity:.35;}
+.ghost{position:fixed; z-index:100; pointer-events:none; transform:rotate(-2deg) scale(1.06);
+  box-shadow:0 12px 28px -6px rgba(38,48,60,.45); opacity:.95;}
+
+/* ---------- barre d'action ---------- */
+.actionbar{position:fixed; left:0; right:0; bottom:0; z-index:40; background:var(--card);
+  border-top:2px solid var(--gold); padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  display:none; align-items:center; gap:8px; flex-wrap:wrap; box-shadow:0 -8px 22px -12px rgba(38,48,60,.4);}
+.actionbar.show{display:flex;}
+.actionbar .msg{font-size:12px; color:var(--ink); flex:1 1 100%; font-family:var(--serif); font-style:italic;}
+.toast{position:fixed; bottom:86px; left:50%; transform:translateX(-50%); background:var(--ink); color:#F6F1E4;
+  padding:8px 16px; border-radius:3px; font-size:11.5px; letter-spacing:.04em; z-index:60; opacity:0;
+  transition:opacity .3s; pointer-events:none; box-shadow:0 6px 16px -6px rgba(38,48,60,.5);}
+.toast.show{opacity:1;}
+
+/* ---------- feuille "nouveau bloc" ---------- */
+.overlay{position:fixed; inset:0; background:rgba(38,48,60,.45); z-index:70; display:none;}
+.overlay.show{display:block;}
+.sheet{position:fixed; left:0; right:0; bottom:0; z-index:71; background:var(--card);
+  border-top:2px solid var(--gold); border-radius:10px 10px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  transform:translateY(105%); transition:transform .25s ease; max-height:80vh; overflow-y:auto;}
+.sheet.show{transform:translateY(0);}
+.sheet h2{font-family:var(--serif); font-size:18px; font-weight:600; margin:0 0 2px;}
+.sheet .sh{font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:14px 0 6px; font-weight:600;}
+.sheet input[type=text]{width:100%; border:1px solid var(--line); border-radius:3px; background:#FFFEF9;
+  padding:10px 11px; font-size:14px; font-family:var(--sans); color:var(--ink); outline:none;}
+.sheet input[type=text]:focus{border-color:var(--gold);}
+.swatches{display:grid; grid-template-columns:repeat(6,1fr); gap:8px;}
+.sw{aspect-ratio:1; border-radius:3px; border:1px solid rgba(38,48,60,.15); cursor:pointer;}
+.sw.sel{outline:2.5px solid var(--gold); outline-offset:2px;}
+.sheet .row{display:flex; gap:8px; margin-top:16px;}
+.sheet .row .btn{flex:1; padding:11px; font-size:12px;}
+.customlist{display:flex; flex-direction:column; gap:6px;}
+.customlist .ci{display:flex; align-items:center; gap:8px; font-size:12px;}
+.customlist .dot{width:14px; height:14px; border-radius:3px; border:1px solid rgba(38,48,60,.15);}
+.customlist .ci span{flex:1;}
+.customlist .del{background:none; border:none; color:var(--bordeaux); font-size:14px; cursor:pointer; padding:4px 6px;}
+.emptyc{font-size:11.5px; color:var(--dim); font-style:italic;}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="crest">
+    <h1>Rétro-planning · Session <span class="rn">II</span></h1>
+  </div>
+  <div class="sub">8 juillet — 1<sup>er</sup> septembre 2026 · <b>Viktor</b> · sauvegarde automatique</div>
+  <div class="exams" id="exbadges"></div>
+  <div class="toolbar">
+    <button class="btn" id="nightBtn">Nuit : off</button>
+    <button class="btn gold" id="todayBtn">Aujourd'hui</button>
+    <button class="btn danger" id="resetBtn">Réinitialiser</button>
+  </div>
+</header>
+<div class="note"><b>Droits réels :</b> date d'examen pas encore publiée — dès qu'elle tombe, glisse des blocs depuis la palette ci-dessous.</div>
+<div class="palette" id="palette"></div>
+<div class="palhint">Maintiens un bloc et <b>glisse-le</b> vers une case. Un appui bref le sélectionne (déplacer · dupliquer · note · supprimer).</div>
+<div class="grid" id="grid"></div>
+
+<div class="actionbar" id="abar">
+  <div class="msg" id="amsg"></div>
+  <input type="text" id="noteInput" placeholder="Note du bloc…" maxlength="60" style="display:none; flex:1 1 100%; border:1px solid var(--gold); border-radius:3px; background:#FFFEF9; padding:9px 11px; font-size:13px; font-family:var(--sans); color:var(--ink); outline:none;">
+  <button class="btn on" id="dupBtn">⧉ Dupliquer</button>
+  <button class="btn" id="noteBtn">✎ Note</button>
+  <button class="btn danger" id="delBtn">Supprimer</button>
+  <button class="btn" id="cancelBtn">Annuler</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="ovl"></div>
+<div class="sheet" id="sheet">
+  <h2>Nouveau bloc</h2>
+  <div class="sh">Intitulé (émoji bienvenu)</div>
+  <input type="text" id="nbName" placeholder="ex. 🎬 Tournage TikTok" maxlength="40">
+  <div class="sh">Couleur</div>
+  <div class="swatches" id="nbSwatches"></div>
+  <div class="row">
+    <button class="btn on" id="nbSave">Créer le bloc</button>
+    <button class="btn" id="nbCancel">Fermer</button>
+  </div>
+  <div class="sh">Mes blocs personnalisés</div>
+  <div class="customlist" id="customList"></div>
+</div>
+
+<script>
+const TYPES = {
+  OBLI:{l:'📘 Obligations', c:'#2F4A6E'},
+  CONST:{l:'⚖️ Constit', c:'#5B3A6E'},
+  COMP:{l:'🌍 Comparative', c:'#2F5D4E'},
+  PP:{l:'🚔 Proc. pénale', c:'#8C4A2F'},
+  JUD:{l:'🏛 Judiciaire', c:'#8A6A2F'},
+  ECO:{l:'📊 Éco pol', c:'#94374F'},
+  NL:{l:'🇳🇱 Nederlands', c:'#2F6475'},
+  DR:{l:'🔑 Droits réels', c:'#5C6672'},
+  STAGE:{l:'📋 Stage méthodo', c:'#3E6E93'},
+  PSY:{l:'🧠 Psy', c:'#6E6259'},
+  REEV:{l:'🔁 Réévocation', c:'#3F7A52'},
+  SPORT:{l:'💪 Sport', c:'#2E7D64'},
+  GAME:{l:'🎮 Repos / Jeux', c:'#6E4E9E'},
+  EXAM:{l:'🎓 EXAMEN', c:'#71212E', locked:true}
+};
+const SWATCH_COLORS=['#2F4A6E','#5B3A6E','#2F5D4E','#8C4A2F','#8A6A2F','#94374F','#2F6475','#5C6672','#3E6E93','#3F7A52','#6E4E9E','#71212E'];
+const SLOTS = ['matin','apm','soir','nuit'];
+const SLOTL = {matin:'Matin', apm:'Après-midi', soir:'Soir', nuit:'Nuit'};
+const EXAMS = [
+  ['2026-08-10','Obligations 11h–14h'],
+  ['2026-08-18','Comparative 8h–12h'],
+  ['2026-08-21','Constit 8h–12h'],
+  ['2026-08-27','Nederlands oral 8h40'],
+  ['2026-08-28','Proc. pénale 16h–19h'],
+  ['2026-08-31','Judiciaire 15h30–18h30'],
+  ['2026-09-01','Éco pol 9h–11h30']
+];
+const EXMAP = Object.fromEntries(EXAMS);
+const DAYS_FR = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+const MONTHS_FR = ['jan','fév','mar','avr','mai','juin','juil','août','sept'];
+const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+
+function dstr(d){ return d.toISOString().slice(0,10); }
+function dates(){
+  const out=[]; let d=new Date(Date.UTC(2026,6,8));
+  const end=new Date(Date.UTC(2026,8,1));
+  while(d<=end){ out.push(new Date(d)); d.setUTCDate(d.getUTCDate()+1); }
+  return out;
+}
+let uid=1; const nid=()=> 'b'+(uid++)+'_'+Math.random().toString(36).slice(2,6);
+const chip=(t,n)=>({id:nid(), t, n:n||null});
+function typeOf(t){ return TYPES[t] || (state.custom&&state.custom[t]) || {l:'❓ '+t, c:'#84796A'}; }
+
+function defaultPlan(){
+  const cells={};
+  const put=(ds,slot,c)=>{ const k=ds+'_'+slot; (cells[k]=cells[k]||[]).push(c); };
+  for(const d of dates()){
+    const ds=dstr(d), wd=d.getUTCDay();
+    if(ds<'2026-08-10'){ // PHASE JUILLET : Obligations + Constit quotidien
+      const stage = (ds>='2026-07-08' && ds<='2026-07-10');
+      if(wd===0){ put(ds,'apm',chip('REEV','bilan semaine · questions ratées')); }
+      else if(stage){
+        put(ds,'matin',chip('STAGE','logopèdes'));
+        put(ds,'apm',chip('OBLI'));
+        if(wd===3) put(ds,'apm',chip('REEV','Constit J-3'));
+        put(ds,'soir',chip('CONST','~12 questions'));
+      }
+      else{
+        put(ds,'matin',chip('OBLI'));
+        if(wd===6){ /* samedi : après-midi libre = buffer */ }
+        else put(ds,'apm',chip('CONST','~12 questions'));
+        if(wd===3) put(ds,'apm',chip('REEV','Constit J-3'));
+      }
+      if(wd===1||wd===3||wd===5) put(ds,'soir',chip('SPORT'));
+      if(wd===2){ put(ds,'soir',chip('NL','20 min vocab')); put(ds,'soir',chip('GAME')); }
+      if(wd===4||wd===6) put(ds,'soir',chip('GAME'));
+    }
+  }
+  // 10/8 — EXAMEN Obligations
+  put('2026-08-10','matin',chip('REEV','flash Obligations'));
+  put('2026-08-10','matin',chip('EXAM','Obligations 11h–14h'));
+  put('2026-08-10','apm',chip('GAME','décompression'));
+  // 11–17/8 — Comparative + Constit en fond
+  for(const ds of ['2026-08-11','2026-08-12','2026-08-13','2026-08-14','2026-08-15','2026-08-16','2026-08-17']){
+    put(ds,'matin',chip('COMP'));
+    put(ds,'apm',chip('COMP'));
+    if(['2026-08-12','2026-08-14','2026-08-16'].includes(ds)) put(ds,'apm',chip('REEV','Constit'));
+    const wd=new Date(ds).getUTCDay();
+    put(ds,'soir', wd%2? chip('SPORT'): chip('GAME'));
+  }
+  put('2026-08-17','soir',chip('REEV','flash Comparative'));
+  // 18/8 — EXAMEN Comparative
+  put('2026-08-18','matin',chip('EXAM','Comparative 8h–12h'));
+  put('2026-08-18','apm',chip('GAME','décompression'));
+  put('2026-08-18','soir',chip('REEV','Constit léger'));
+  // 19–20/8 — Constit final
+  put('2026-08-19','matin',chip('CONST','fondements par cœur'));
+  put('2026-08-19','apm',chip('CONST','réflexions'));
+  put('2026-08-19','soir',chip('SPORT'));
+  put('2026-08-20','matin',chip('CONST','fondements'));
+  put('2026-08-20','apm',chip('REEV','questions ratées Constit'));
+  // 21/8 — EXAMEN Constit
+  put('2026-08-21','matin',chip('EXAM','Constit 8h–12h'));
+  put('2026-08-21','apm',chip('GAME','décompression'));
+  // 22–26/8 — Proc pénale + Éco pol / NL le soir
+  for(const ds of ['2026-08-22','2026-08-23','2026-08-24','2026-08-25','2026-08-26']){
+    put(ds,'matin',chip('PP'));
+    put(ds,'apm',chip('PP'));
+  }
+  put('2026-08-26','apm',chip('REEV','fiches erreurs PP'));
+  put('2026-08-22','soir',chip('SPORT'));
+  put('2026-08-23','soir',chip('ECO','drill QCM'));
+  put('2026-08-24','soir',chip('SPORT'));
+  put('2026-08-25','soir',chip('ECO','drill QCM'));
+  put('2026-08-26','soir',chip('NL','flash vocab + tôt au lit'));
+  // 27/8 — EXAMEN NL + veille PP
+  put('2026-08-27','matin',chip('EXAM','Nederlands oral 8h40'));
+  put('2026-08-27','apm',chip('REEV','fiches erreurs PP'));
+  put('2026-08-27','soir',chip('GAME','repos'));
+  // 28/8 — EXAMEN PP 16h
+  put('2026-08-28','matin',chip('REEV','flash PP'));
+  put('2026-08-28','apm',chip('EXAM','Proc. pénale 16h–19h'));
+  put('2026-08-28','soir',chip('GAME','repos'));
+  // 29–30/8 — Judiciaire + Éco pol
+  for(const ds of ['2026-08-29','2026-08-30']){
+    put(ds,'matin',chip('JUD'));
+    put(ds,'apm',chip('JUD'));
+    put(ds,'soir',chip('ECO','drill QCM'));
+  }
+  put('2026-08-30','apm',chip('REEV','Judiciaire'));
+  // 31/8 — EXAMEN Judiciaire
+  put('2026-08-31','matin',chip('REEV','flash Judiciaire'));
+  put('2026-08-31','apm',chip('EXAM','Judiciaire 15h30–18h30'));
+  put('2026-08-31','soir',chip('ECO','flash définitions'));
+  // 1/9 — EXAMEN Éco pol
+  put('2026-09-01','matin',chip('EXAM','Éco pol 9h–11h30'));
+  put('2026-09-01','apm',chip('GAME','🎉 fin de session !'));
+  // Psy chaque jeudi 13h15
+  for(const d of dates()){
+    if(d.getUTCDay()===4){
+      const k=dstr(d)+'_apm';
+      (cells[k]=cells[k]||[]).unshift(chip('PSY','13h15'));
+    }
+  }
+  return cells;
+}
+
+// ------- state + storage -------
+// Stockage hybride : window.storage (Claude) si présent, sinon localStorage (PWA / navigateur)
+const store={
+  async get(k){
+    if(window.storage){ try{ const r=await window.storage.get(k); return r? r.value:null; }catch(e){ return null; } }
+    try{ return localStorage.getItem(k); }catch(e){ return null; }
+  },
+  async set(k,v){
+    if(window.storage){ try{ await window.storage.set(k,v); return true; }catch(e){ /* essaie localStorage */ } }
+    try{ localStorage.setItem(k,v); return true; }catch(e){ return false; }
+  }
+};
+let state = {v:4, cells:{}, night:false, custom:{}};
+let memOnly=false;
+async function load(){
+  try{
+    const raw = await store.get('retroplanning-s2-2026');
+    if(raw){
+      const s=JSON.parse(raw);
+      if(s.v===4){ state=s; state.custom=state.custom||{}; return; }
+      if(s.v===3){ state={v:4, cells:s.cells, night:!!s.night, custom:{}}; save(); return; }
+    }
+  }catch(e){ /* premier lancement ou stockage indisponible */ }
+  state.cells = defaultPlan();
+  save();
+}
+let saveT=null;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(async ()=>{
+    const ok = await store.set('retroplanning-s2-2026', JSON.stringify(state));
+    if(!ok && !memOnly){ memOnly=true; toast('⚠️ Sauvegarde indisponible (session seulement)'); }
+  },400);
+}
+
+// ------- rendu -------
+const grid=document.getElementById('grid');
+let selChip=null, selPal=null;
+function cols(){ return state.night?4:3; }
+function render(){
+  document.documentElement.style.setProperty('--cols', cols());
+  document.documentElement.style.setProperty('--hh', document.getElementById('hdr').offsetHeight+'px');
+  grid.innerHTML='';
+  let lastWeek=null, wkIdx=0;
+  for(const d of dates()){
+    const ds=dstr(d), wd=d.getUTCDay();
+    const wk = weekKey(d);
+    if(wk!==lastWeek){
+      lastWeek=wk; wkIdx++;
+      const h=document.createElement('div'); h.className='weekhdr';
+      h.innerHTML='<span class="rn">Semaine '+(ROMAN[wkIdx-1]||wkIdx)+'</span><span class="wt">du '+fmt(mondayOf(d))+'</span>';
+      grid.appendChild(h);
+      const ch=document.createElement('div'); ch.className='colhdr';
+      ch.innerHTML='<div></div>'+SLOTS.slice(0,cols()).map(s=>'<div>'+SLOTL[s]+'</div>').join('');
+      grid.appendChild(ch);
+    }
+    const row=document.createElement('div'); row.className='day';
+    if(ds===dstr(new Date())) row.classList.add('today');
+    if(EXMAP[ds]) row.classList.add('examday');
+    row.id='d_'+ds;
+    const lab=document.createElement('div'); lab.className='dlabel';
+    lab.innerHTML='<span>'+DAYS_FR[wd]+'</span><b>'+d.getUTCDate()+'</b><span>'+MONTHS_FR[d.getUTCMonth()]+'</span>';
+    row.appendChild(lab);
+    for(const slot of SLOTS.slice(0,cols())){
+      const k=ds+'_'+slot;
+      const cell=document.createElement('div'); cell.className='cell'; cell.dataset.k=k;
+      for(const c of (state.cells[k]||[])){
+        cell.appendChild(chipEl(c,k));
+      }
+      cell.addEventListener('click',e=>{ if(e.target===cell) onCellTap(k); });
+      row.appendChild(cell);
+    }
+    grid.appendChild(row);
+  }
+  updateTargets();
+}
+function chipEl(c,k){
+  const t=typeOf(c.t);
+  const el=document.createElement('div');
+  el.className='chip'+(c.t==='EXAM'?' exam':'')+(selChip&&selChip.id===c.id?' sel':'');
+  if(c.t!=='EXAM') el.style.background=t.c;
+  el.textContent=(c.t==='EXAM'? '🎓 '+(c.n||'EXAMEN') : t.l+(c.n? ' · '+c.n:''));
+  makeDraggable(el, ()=>({kind:'move', c, fromK:k}), ()=>onChipTap(c,k), !!t.locked);
+  return el;
+}
+function weekKey(d){ const m=mondayOf(d); return dstr(m); }
+function mondayOf(d){ const x=new Date(d); const wd=(x.getUTCDay()+6)%7; x.setUTCDate(x.getUTCDate()-wd); return x; }
+function fmt(d){ return d.getUTCDate()+' '+MONTHS_FR[d.getUTCMonth()]; }
+
+// ------- DRAG & DROP tactile -------
+let dragging=null; // {payload, ghost, dx, dy, srcEl, overCell, lastX, lastY}
+document.addEventListener('touchmove', e=>{ if(dragging) e.preventDefault(); }, {passive:false});
+document.addEventListener('contextmenu', e=>{ if(dragging){ e.preventDefault(); } });
+
+function makeDraggable(el, getPayload, onTap, locked){
+  let sx=0, sy=0, timer=null, started=false;
+  el.addEventListener('pointerdown', e=>{
+    if(e.button!==undefined && e.button!==0) return;
+    if(locked){ return; }
+    sx=e.clientX; sy=e.clientY; started=false;
+    const pid=e.pointerId;
+    const delay = e.pointerType==='mouse'? 130 : 240;
+    timer=setTimeout(()=>{ started=true; beginDrag(el, getPayload(), sx, sy, pid); }, delay);
+  });
+  el.addEventListener('pointermove', e=>{
+    if(dragging) return;
+    if(timer && Math.hypot(e.clientX-sx, e.clientY-sy)>10){ clearTimeout(timer); timer=null; }
+  });
+  const finish=(e, wasTap)=>{
+    if(timer){ clearTimeout(timer); timer=null; }
+    if(!started && wasTap && !dragging && onTap) onTap(e);
+    started=false;
+  };
+  el.addEventListener('pointerup', e=>finish(e,true));
+  el.addEventListener('pointercancel', e=>finish(e,false));
+  if(locked){
+    el.style.cursor='default';
+    el.addEventListener('click', ()=>toast('🔒 Bloc examen — verrouillé'));
+  }
+}
+
+function beginDrag(srcEl, payload, x, y, pid){
+  try{ srcEl.setPointerCapture(pid); }catch(e){}
+  clearSelSilent(); selPal=null; paintPal();
+  const r=srcEl.getBoundingClientRect();
+  const ghost=srcEl.cloneNode(true);
+  ghost.classList.add('ghost'); ghost.classList.remove('sel');
+  ghost.style.width=Math.min(r.width,220)+'px';
+  document.body.appendChild(ghost);
+  dragging={payload, ghost, dx:Math.min(x-r.left, 110), dy:y-r.top, srcEl, overCell:null, lastX:x, lastY:y};
+  srcEl.classList.add('lifting');
+  moveGhost(x,y);
+  updateTargets();
+  if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){}
+  document.addEventListener('pointermove', onDragMove);
+  document.addEventListener('pointerup', onDragEnd);
+  document.addEventListener('pointercancel', onDragEnd);
+  requestAnimationFrame(autoScroll);
+}
+function moveGhost(x,y){
+  dragging.ghost.style.left=(x-dragging.dx)+'px';
+  dragging.ghost.style.top=(y-dragging.dy)+'px';
+}
+function onDragMove(e){
+  if(!dragging) return;
+  dragging.lastX=e.clientX; dragging.lastY=e.clientY;
+  moveGhost(e.clientX, e.clientY);
+  const t=document.elementFromPoint(e.clientX, e.clientY);
+  const cell=t? t.closest('.cell') : null;
+  if(cell!==dragging.overCell){
+    if(dragging.overCell) dragging.overCell.classList.remove('over');
+    dragging.overCell=cell;
+    if(cell) cell.classList.add('over');
+  }
+}
+function autoScroll(){
+  if(!dragging) return;
+  const y=dragging.lastY, h=window.innerHeight;
+  const topZone = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||120)+90;
+  if(y<topZone) window.scrollBy(0, -Math.max(4,(topZone-y)*0.35));
+  else if(y>h-110) window.scrollBy(0, Math.max(4,(y-(h-110))*0.35));
+  // ré-évaluer la case sous le doigt après scroll
+  const t=document.elementFromPoint(dragging.lastX, dragging.lastY);
+  const cell=t? t.closest('.cell') : null;
+  if(cell!==dragging.overCell){
+    if(dragging.overCell) dragging.overCell.classList.remove('over');
+    dragging.overCell=cell;
+    if(cell) cell.classList.add('over');
+  }
+  requestAnimationFrame(autoScroll);
+}
+function onDragEnd(){
+  if(!dragging) return;
+  const {payload, ghost, srcEl, overCell}=dragging;
+  document.removeEventListener('pointermove', onDragMove);
+  document.removeEventListener('pointerup', onDragEnd);
+  document.removeEventListener('pointercancel', onDragEnd);
+  ghost.remove();
+  srcEl.classList.remove('lifting');
+  const wasOver = overCell? overCell.dataset.k : null;
+  if(overCell) overCell.classList.remove('over');
+  dragging=null;
+  if(wasOver) dropAt(wasOver, payload);
+  else render();
+}
+function dropAt(k, payload){
+  if(payload.kind==='move'){
+    if(payload.fromK===k){ render(); return; }
+    const from=state.cells[payload.fromK]||[];
+    const i=from.findIndex(x=>x.id===payload.c.id);
+    if(i>-1){ const [mv]=from.splice(i,1); (state.cells[k]=state.cells[k]||[]).push(mv); }
+    save(); render(); toast('Déplacé ✓');
+  }else if(payload.kind==='new'){
+    (state.cells[k]=state.cells[k]||[]).push(chip(payload.t, payload.t==='REEV'? '' : null));
+    save(); render(); toast('Ajouté ✓');
+  }
+}
+
+// ------- interactions "tap" (fallback + actions) -------
+const abar=document.getElementById('abar'), amsg=document.getElementById('amsg');
+function onChipTap(c,k){
+  selPal=null; paintPal();
+  if(selChip && selChip.id===c.id){ clearSel(); return; }
+  selChip={...c, from:k};
+  amsg.textContent='« '+(typeOf(c.t).l+(c.n?' · '+c.n:''))+' » — glisse-le, ou touche une case pour le déplacer';
+  abar.classList.add('show');
+  render();
+}
+function onCellTap(k){
+  if(selPal){
+    (state.cells[k]=state.cells[k]||[]).push(chip(selPal, selPal==='REEV'? '' : null));
+    save(); render(); toast('Ajouté ✓');
+    return;
+  }
+  if(selChip){
+    const from=state.cells[selChip.from]||[];
+    const i=from.findIndex(x=>x.id===selChip.id);
+    if(i>-1){ const [mv]=from.splice(i,1); (state.cells[k]=state.cells[k]||[]).push(mv); }
+    clearSel(); save(); render(); toast('Déplacé ✓');
+  }
+}
+function clearSelSilent(){ selChip=null; abar.classList.remove('show'); if(typeof exitNoteMode==='function') exitNoteMode(); }
+function clearSel(){ clearSelSilent(); render(); }
+document.getElementById('cancelBtn').onclick=clearSel;
+document.getElementById('delBtn').onclick=()=>{
+  if(!selChip) return;
+  const from=state.cells[selChip.from]||[];
+  const i=from.findIndex(x=>x.id===selChip.id);
+  if(i>-1) from.splice(i,1);
+  clearSel(); save(); render(); toast('Supprimé ✓');
+};
+document.getElementById('dupBtn').onclick=()=>{
+  if(!selChip) return;
+  const cp=chip(selChip.t, selChip.n);
+  (state.cells[selChip.from]=state.cells[selChip.from]||[]).push(cp);
+  clearSel(); save(); render(); toast('Dupliqué ✓');
+};
+const noteInput=document.getElementById('noteInput'), noteBtn=document.getElementById('noteBtn');
+let noteMode=false;
+function exitNoteMode(){ noteMode=false; noteInput.style.display='none'; noteBtn.textContent='✎ Note'; noteBtn.classList.remove('on'); }
+noteBtn.onclick=()=>{
+  if(!selChip) return;
+  if(!noteMode){
+    noteMode=true;
+    noteInput.value=selChip.n||'';
+    noteInput.style.display='block';
+    noteBtn.textContent='✓ Enregistrer'; noteBtn.classList.add('on');
+    setTimeout(()=>noteInput.focus(),50);
+  }else{
+    const arr=state.cells[selChip.from]||[];
+    const t=arr.find(x=>x.id===selChip.id);
+    if(t){ t.n = noteInput.value.trim()||null; }
+    exitNoteMode(); clearSel(); save(); render(); toast('Note enregistrée ✓');
+  }
+};
+noteInput.addEventListener('keydown',e=>{ if(e.key==='Enter') noteBtn.onclick(); });
+function updateTargets(){
+  document.querySelectorAll('.cell').forEach(c=>c.classList.toggle('target', !!(selChip||selPal||dragging)));
+}
+
+// ------- palette -------
+const pal=document.getElementById('palette');
+function paintPal(){
+  pal.innerHTML='';
+  const keys=[...Object.keys(TYPES).filter(k=>k!=='EXAM'), ...Object.keys(state.custom||{})];
+  for(const key of keys){
+    const t=typeOf(key);
+    const b=document.createElement('button');
+    b.className='pal'+(selPal===key?' sel':'');
+    b.style.background=t.c;
+    b.textContent=t.l;
+    makeDraggable(b, ()=>({kind:'new', t:key}), ()=>{
+      clearSelSilent(); selPal = (selPal===key? null : key); paintPal(); updateTargets();
+      if(selPal) toast('Glisse-le ou touche une case pour l\'ajouter');
+    }, false);
+    pal.appendChild(b);
+  }
+  const plus=document.createElement('button');
+  plus.className='pal new'; plus.textContent='＋ Nouveau bloc';
+  plus.onclick=openSheet;
+  pal.appendChild(plus);
+}
+
+// ------- feuille "nouveau bloc" -------
+const ovl=document.getElementById('ovl'), sheet=document.getElementById('sheet');
+let nbColor=SWATCH_COLORS[0];
+function paintSwatches(){
+  const w=document.getElementById('nbSwatches'); w.innerHTML='';
+  for(const c of SWATCH_COLORS){
+    const s=document.createElement('div');
+    s.className='sw'+(nbColor===c?' sel':''); s.style.background=c;
+    s.onclick=()=>{ nbColor=c; paintSwatches(); };
+    w.appendChild(s);
+  }
+}
+function paintCustomList(){
+  const l=document.getElementById('customList'); l.innerHTML='';
+  const keys=Object.keys(state.custom||{});
+  if(!keys.length){ l.innerHTML='<div class="emptyc">Aucun bloc personnalisé pour l\'instant.</div>'; return; }
+  for(const k of keys){
+    const t=state.custom[k];
+    const row=document.createElement('div'); row.className='ci';
+    const dot=document.createElement('div'); dot.className='dot'; dot.style.background=t.c;
+    const sp=document.createElement('span'); sp.textContent=t.l;
+    const del=document.createElement('button'); del.className='del'; del.textContent='🗑';
+    del.onclick=()=>{
+      if(del.textContent==='🗑'){
+        del.textContent='Sûr ?'; del.style.fontSize='11px'; del.style.fontWeight='700';
+        setTimeout(()=>{ del.textContent='🗑'; del.style.fontSize='14px'; del.style.fontWeight=''; },3000);
+        return;
+      }
+      delete state.custom[k];
+      for(const ck of Object.keys(state.cells)){
+        state.cells[ck]=(state.cells[ck]||[]).filter(c=>c.t!==k);
+        if(!state.cells[ck].length) delete state.cells[ck];
+      }
+      save(); paintPal(); paintCustomList(); render(); toast('Bloc supprimé ✓');
+    };
+    row.append(dot,sp,del); l.appendChild(row);
+  }
+}
+function openSheet(){
+  clearSelSilent(); selPal=null; paintPal(); updateTargets();
+  document.getElementById('nbName').value='';
+  nbColor=SWATCH_COLORS[Math.floor(Math.random()*SWATCH_COLORS.length)];
+  paintSwatches(); paintCustomList();
+  ovl.classList.add('show'); sheet.classList.add('show');
+}
+function closeSheet(){ ovl.classList.remove('show'); sheet.classList.remove('show'); }
+ovl.onclick=closeSheet;
+document.getElementById('nbCancel').onclick=closeSheet;
+document.getElementById('nbSave').onclick=()=>{
+  const name=document.getElementById('nbName').value.trim();
+  if(!name){ toast('Donne un intitulé au bloc'); return; }
+  const key='C'+Date.now().toString(36);
+  state.custom=state.custom||{};
+  state.custom[key]={l:name, c:nbColor};
+  save(); paintPal(); paintCustomList();
+  document.getElementById('nbName').value='';
+  toast('Bloc créé ✓ — glisse-le depuis la palette');
+};
+
+// ------- boutons d'entête -------
+document.getElementById('nightBtn').onclick=function(){
+  state.night=!state.night;
+  this.textContent='Nuit : '+(state.night?'on':'off');
+  this.classList.toggle('on',state.night);
+  save(); render();
+};
+document.getElementById('todayBtn').onclick=()=>{
+  const el=document.getElementById('d_'+dstr(new Date()));
+  if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
+  else toast('Le planning couvre le 8/7 → 1/9');
+};
+const resetBtn=document.getElementById('resetBtn');
+let resetArm=null;
+resetBtn.onclick=()=>{
+  if(!resetArm){
+    resetBtn.textContent='Confirmer ?';
+    toast('Appuie encore pour tout réinitialiser (blocs perso conservés)');
+    resetArm=setTimeout(()=>{ resetArm=null; resetBtn.textContent='Réinitialiser'; },3500);
+    return;
+  }
+  clearTimeout(resetArm); resetArm=null; resetBtn.textContent='Réinitialiser';
+  state.cells=defaultPlan(); clearSelSilent(); selPal=null; paintPal(); save(); render(); toast('Planning réinitialisé');
+};
+
+// ------- badges examens -------
+const exb=document.getElementById('exbadges');
+for(const [ds,l] of EXAMS){
+  const d=new Date(ds);
+  const b=document.createElement('div'); b.className='exbadge';
+  b.innerHTML='<b>'+DAYS_FR[d.getUTCDay()]+' '+d.getUTCDate()+' '+MONTHS_FR[d.getUTCMonth()]+'</b>'+l;
+  b.onclick=()=>{ const el=document.getElementById('d_'+ds); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); };
+  exb.appendChild(b);
+}
+
+function toast(m){
+  const t=document.getElementById('toast');
+  t.textContent=m; t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+(async ()=>{
+  // Service worker (mode hors ligne) — uniquement en HTTPS, pas dans Claude
+  if('serviceWorker' in navigator && location.protocol==='https:' && !window.storage){
+    try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
+  }
+  await load();
+  document.getElementById('nightBtn').textContent='Nuit : '+(state.night?'on':'off');
+  document.getElementById('nightBtn').classList.toggle('on',state.night);
+  paintPal(); render();
+  setTimeout(()=>{ const el=document.getElementById('d_'+dstr(new Date())); if(el) el.scrollIntoView({block:'center'}); },150);
+})();
+</script>
+</body>
+</html>
